@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">HR</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">HR Management System</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600">HR Management Portal</span>
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-medium">HR</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <span class="text-green-600 text-2xl">👤</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Add New Employee</h2>
+                <p class="text-gray-600 mt-2">Enter employee information and create their account</p>
+            </div>
+            
+            <form id="addEmployeeForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">First Name *</label>
+                        <input type="text" id="addFirstName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter first name" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Last Name *</label>
+                        <input type="text" id="addLastName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                    <input type="email" id="addEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter email address" required>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Employee ID *</label>
+                        <input type="text" id="addEmployeeId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="e.g., EMP001" required>
+                        <button type="button" onclick="generateNewEmployeeId()" class="mt-1 text-sm text-green-600 hover:text-green-700">Generate ID</button>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <input type="tel" id="addPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="+1 (555) 123-4567">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Department *</label>
+                        <select id="addDepartment" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" required>
+                            <option value="">Select Department</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Title *</label>
+                        <input type="text" id="addJobTitle" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter job title" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Start Date *</label>
+                        <input type="date" id="addStartDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Salary</label>
+                        <input type="number" id="addSalary" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Annual salary" min="0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                    <textarea id="addAddress" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" rows="3" placeholder="Enter full address"></textarea>
+                </div>
+                
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="hideAddEmployeeModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium transition-colors">
+                        Add Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="editEmployeeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <span class="text-blue-600 text-2xl">✏️</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Edit Employee</h2>
+                <p class="text-gray-600 mt-2">Update employee information</p>
+            </div>
+            
+            <form id="editEmployeeForm" class="space-y-4">
+                <input type="hidden" id="editEmployeeIndex">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">First Name *</label>
+                        <input type="text" id="editFirstName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Last Name *</label>
+                        <input type="text" id="editLastName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                    <input type="email" id="editEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Employee ID *</label>
+                        <input type="text" id="editEmployeeId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-100" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <input type="tel" id="editPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Department *</label>
+                        <select id="editDepartment" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">Select Department</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Title *</label>
+                        <input type="text" id="editJobTitle" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Start Date *</label>
+                        <input type="date" id="editStartDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Salary</label>
+                        <input type="number" id="editSalary" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" min="0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                    <textarea id="editAddress" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="3"></textarea>
+                </div>
+                
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="hideEditEmployeeModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium transition-colors">
+                        Update Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Employee Confirmation Modal -->
+    <div id="deleteEmployeeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <span class="text-red-600 text-2xl">🗑️</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Delete Employee</h3>
+                <p class="text-gray-600 mb-2">Are you sure you want to delete this employee?</p>
+                <p class="text-sm text-gray-500 mb-6" id="deleteEmployeeName">This action cannot be undone.</p>
+                
+                <div class="flex space-x-3">
+                    <button onclick="hideDeleteEmployeeModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="confirmDeleteEmployee()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Management Modal -->
+    <div id="databaseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-4xl mx-4 max-h-screen overflow-y-auto">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-purple-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <span class="text-purple-600 text-2xl">🗄️</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Database Management</h2>
+                <p class="text-gray-600 mt-2">View and manage system data</p>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Database Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-blue-900">Total Employees</h3>
+                        <p class="text-2xl font-bold text-blue-600" id="dbEmployeeCount">0</p>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-green-900">User Accounts</h3>
+                        <p class="text-2xl font-bold text-green-600" id="dbUserCount">0</p>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-purple-900">Database Size</h3>
+                        <p class="text-2xl font-bold text-purple-600" id="dbSize">0 KB</p>
+                    </div>
+                </div>
+                
+                <!-- Database Actions -->
+                <div class="flex space-x-3">
+                    <button onclick="exportDatabase()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        📥 Export Data
+                    </button>
+                    <button onclick="importDatabase()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        📤 Import Data
+                    </button>
+                    <button onclick="clearDatabase()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        🗑️ Clear Database
+                    </button>
+                </div>
+                
+                <!-- Database Tables -->
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Employee Records</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+                            <pre id="employeeData" class="text-sm text-gray-700"></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">User Accounts</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+                            <pre id="userData" class="text-sm text-gray-700"></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button onclick="hideDatabaseModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-6 rounded-lg font-medium transition-colors">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-lg border-r border-gray-200 fixed h-full overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">HR</span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">HR System</h2>
+                        <p class="text-sm text-gray-500" id="roleIndicator">Management Portal</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="space-y-2" id="navigationMenu">
+                    <!-- Navigation will be populated based on user role -->
+                </nav>
+
+                <!-- System Info at Bottom -->
+                <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-200 bg-white">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-medium">HR</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-900 truncate">HR Administrator</p>
+                            <p class="text-xs text-gray-500 truncate">Management Portal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8">
+        <!-- Admin Leave Management Section -->
+        <div id="admin-leave-management" class="section hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Pending Requests</p>
+                            <p class="text-3xl font-bold text-orange-600">8</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <span class="text-orange-600 text-xl">⏳</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Approved Today</p>
+                            <p class="text-3xl font-bold text-green-600">5</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">✅</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">On Leave Today</p>
+                            <p class="text-3xl font-bold text-blue-600">12</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-blue-600 text-xl">🏖️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Leave Requests Management</h2>
+                    <div class="flex space-x-3">
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option>All Status</option>
+                            <option>Pending</option>
+                            <option>Approved</option>
+                            <option>Rejected</option>
+                        </select>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option>All Types</option>
+                            <option>Annual Leave</option>
+                            <option>Sick Leave</option>
+                            <option>Personal Leave</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Employee</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Leave Type</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Start Date</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">End Date</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Days</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Reason</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                                            <span class="text-white text-xs">SJ</span>
+                                        </div>
+                                        <span>Sarah Johnson</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">Annual Leave</td>
+                                <td class="py-3 px-4">Jan 15, 2025</td>
+                                <td class="py-3 px-4">Jan 19, 2025</td>
+                                <td class="py-3 px-4">5</td>
+                                <td class="py-3 px-4">Family vacation</td>
+                                <td class="py-3 px-4"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">Pending</span></td>
+                                <td class="py-3 px-4">
+                                    <div class="flex space-x-2">
+                                        <button onclick="approveLeave('Sarah Johnson', 'Annual Leave')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button>
+                                        <button onclick="rejectLeave('Sarah Johnson', 'Annual Leave')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                                            <span class="text-white text-xs">MC</span>
+                                        </div>
+                                        <span>Mike Chen</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">Sick Leave</td>
+                                <td class="py-3 px-4">Jan 10, 2025</td>
+                                <td class="py-3 px-4">Jan 12, 2025</td>
+                                <td class="py-3 px-4">3</td>
+                                <td class="py-3 px-4">Medical treatment</td>
+                                <td class="py-3 px-4"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">Pending</span></td>
+                                <td class="py-3 px-4">
+                                    <div class="flex space-x-2">
+                                        <button onclick="approveLeave('Mike Chen', 'Sick Leave')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button>
+                                        <button onclick="rejectLeave('Mike Chen', 'Sick Leave')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Employee Monitoring Section -->
+        <div id="admin-employee-monitoring" class="section">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Employees</p>
+                            <p class="text-3xl font-bold text-gray-900" id="totalEmployeesCount">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-blue-600 text-xl">👥</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Present Today</p>
+                            <p class="text-3xl font-bold text-green-600">235</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">✅</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">On Leave</p>
+                            <p class="text-3xl font-bold text-orange-600">12</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <span class="text-orange-600 text-xl">🏖️</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Evaluations Due</p>
+                            <p class="text-3xl font-bold text-red-600">8</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <span class="text-red-600 text-xl">📊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Employee Management</h2>
+                    <div class="flex space-x-3">
+                        <input type="text" id="employeeSearch" placeholder="Search employees..." class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onkeyup="searchEmployees()">
+                        <select id="departmentFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="filterEmployees()">
+                            <option value="">All Departments</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                        <button onclick="showAddEmployeeModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                            <span>➕</span>
+                            <span>Add Employee</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Employee</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Department</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Leave Balance</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Last Evaluation</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Performance</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Employee rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Management Section -->
+        <div id="database-management" class="section hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Records</p>
+                            <p class="text-3xl font-bold text-blue-600" id="totalRecords">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-blue-600 text-xl">🗄️</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">User Accounts</p>
+                            <p class="text-3xl font-bold text-green-600" id="totalAccounts">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">👤</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Database Size</p>
+                            <p class="text-3xl font-bold text-purple-600" id="databaseSize">0 KB</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <span class="text-purple-600 text-xl">💾</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Database Management</h2>
+                    <div class="flex space-x-3">
+                        <button onclick="exportDatabase()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                            <span>📥</span>
+                            <span>Export Data</span>
+                        </button>
+                        <button onclick="importDatabase()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                            <span>📤</span>
+                            <span>Import Data</span>
+                        </button>
+                        <button onclick="clearDatabase()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                            <span>🗑️</span>
+                            <span>Clear Database</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Employee Records Table -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Employee Records</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-300">
+                                        <th class="text-left py-2 px-3">ID</th>
+                                        <th class="text-left py-2 px-3">Name</th>
+                                        <th class="text-left py-2 px-3">Email</th>
+                                        <th class="text-left py-2 px-3">Department</th>
+                                        <th class="text-left py-2 px-3">Job Title</th>
+                                        <th class="text-left py-2 px-3">Start Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employeeRecordsTable">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- User Accounts Table -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">User Accounts</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-300">
+                                        <th class="text-left py-2 px-3">Username</th>
+                                        <th class="text-left py-2 px-3">Name</th>
+                                        <th class="text-left py-2 px-3">Email</th>
+                                        <th class="text-left py-2 px-3">Role</th>
+                                        <th class="text-left py-2 px-3">Employee ID</th>
+                                        <th class="text-left py-2 px-3">Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userAccountsTable">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let userRole = 'admin';
+        let employees = [];
+        let employeeIdToDelete = null;
+
+        // Database Management System
+        class HRDatabase {
+            constructor() {
+                this.employees = [];
+                this.userAccounts = [];
+                this.init();
+            }
+
+            init() {
+                // Load data from localStorage if available
+                this.loadFromStorage();
+                
+                // Initialize with sample data if empty
+                if (this.employees.length === 0) {
+                    this.initializeSampleData();
+                }
+            }
+
+            // Employee Management
+            addEmployee(employeeData) {
+                const employee = {
+                    ...employeeData,
+                    id: employeeData.id || this.generateEmployeeId(),
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.employees.push(employee);
+                this.saveToStorage();
+                return employee;
+            }
+
+            updateEmployee(id, updateData) {
+                const index = this.employees.findIndex(emp => emp.id === id);
+                if (index !== -1) {
+                    this.employees[index] = {
+                        ...this.employees[index],
+                        ...updateData,
+                        updatedAt: new Date().toISOString()
+                    };
+                    this.saveToStorage();
+                    return this.employees[index];
+                }
+                return null;
+            }
+
+            deleteEmployee(id) {
+                const index = this.employees.findIndex(emp => emp.id === id);
+                if (index !== -1) {
+                    const deleted = this.employees.splice(index, 1)[0];
+                    this.saveToStorage();
+                    return deleted;
+                }
+                return null;
+            }
+
+            getEmployee(id) {
+                return this.employees.find(emp => emp.id === id);
+            }
+
+            getAllEmployees() {
+                return [...this.employees];
+            }
+
+            // Utility Methods
+            generateEmployeeId() {
+                const maxId = this.employees.reduce((max, emp) => {
+                    const num = parseInt(emp.id.replace('EMP', ''));
+                    return num > max ? num : max;
+                }, 0);
+                return `EMP${String(maxId + 1).padStart(3, '0')}`;
+            }
+
+            // Storage Management
+            saveToStorage() {
+                try {
+                    localStorage.setItem('hrdb_employees', JSON.stringify(this.employees));
+                    localStorage.setItem('hrdb_accounts', JSON.stringify(this.userAccounts));
+                } catch (error) {
+                    console.error('Failed to save to localStorage:', error);
+                }
+            }
+
+            loadFromStorage() {
+                try {
+                    const employeesData = localStorage.getItem('hrdb_employees');
+                    const accountsData = localStorage.getItem('hrdb_accounts');
+                    
+                    if (employeesData) {
+                        this.employees = JSON.parse(employeesData);
+                    }
+                    
+                    if (accountsData) {
+                        this.userAccounts = JSON.parse(accountsData);
+                    }
+                } catch (error) {
+                    console.error('Failed to load from localStorage:', error);
+                }
+            }
+
+            // Database Statistics
+            getStats() {
+                return {
+                    totalEmployees: this.employees.length,
+                    totalAccounts: this.userAccounts.length,
+                    databaseSize: this.calculateSize(),
+                    lastUpdated: new Date().toISOString()
+                };
+            }
+
+            calculateSize() {
+                const data = JSON.stringify({
+                    employees: this.employees,
+                    accounts: this.userAccounts
+                });
+                return Math.round(new Blob([data]).size / 1024) + ' KB';
+            }
+
+            // Export/Import
+            exportData() {
+                return {
+                    employees: this.employees,
+                    userAccounts: this.userAccounts,
+                    exportedAt: new Date().toISOString(),
+                    version: '1.0'
+                };
+            }
+
+            importData(data) {
+                if (data.employees) {
+                    this.employees = data.employees;
+                }
+                if (data.userAccounts) {
+                    this.userAccounts = data.userAccounts;
+                }
+                this.saveToStorage();
+            }
+
+            clearAll() {
+                this.employees = [];
+                this.userAccounts = [];
+                this.saveToStorage();
+            }
+
+            initializeSampleData() {
+                // Sample employees
+                const sampleEmployees = [
+                    {
+                        id: 'EMP001',
+                        firstName: 'John',
+                        lastName: 'Doe',
+                        email: 'john.doe@company.com',
+                        phone: '+1 (555) 123-4567',
+                        department: 'Engineering',
+                        jobTitle: 'Software Developer',
+                        startDate: '2024-01-01',
+                        salary: 75000,
+                        address: '123 Main Street, Anytown, ST 12345',
+                        status: 'Present',
+                        leaveBalance: '20 days',
+                        lastEvaluation: 'Q4 2024',
+                        performance: '4.0/5',
+                        initials: 'JD',
+                        avatarColor: 'bg-blue-500'
+                    },
+                    {
+                        id: 'EMP002',
+                        firstName: 'Sarah',
+                        lastName: 'Johnson',
+                        email: 'sarah.johnson@company.com',
+                        phone: '+1 (555) 234-5678',
+                        department: 'Engineering',
+                        jobTitle: 'UI/UX Designer',
+                        startDate: '2022-01-15',
+                        salary: 85000,
+                        address: '123 Design Street, Creative City, CC 12345',
+                        status: 'Present',
+                        leaveBalance: '18 days',
+                        lastEvaluation: 'Q4 2024',
+                        performance: '4.2/5',
+                        initials: 'SJ',
+                        avatarColor: 'bg-blue-500'
+                    },
+                    {
+                        id: 'EMP003',
+                        firstName: 'Mike',
+                        lastName: 'Chen',
+                        email: 'mike.chen@company.com',
+                        phone: '+1 (555) 345-6789',
+                        department: 'Engineering',
+                        jobTitle: 'Backend Developer',
+                        startDate: '2021-08-20',
+                        salary: 95000,
+                        address: '456 Code Avenue, Tech Town, TT 67890',
+                        status: 'On Leave',
+                        leaveBalance: '15 days',
+                        lastEvaluation: 'Q3 2024',
+                        performance: '3.8/5',
+                        initials: 'MC',
+                        avatarColor: 'bg-green-500'
+                    },
+                    {
+                        id: 'EMP004',
+                        firstName: 'Emily',
+                        lastName: 'Martinez',
+                        email: 'emily.martinez@company.com',
+                        phone: '+1 (555) 456-7890',
+                        department: 'Marketing',
+                        jobTitle: 'Marketing Manager',
+                        startDate: '2020-03-10',
+                        salary: 78000,
+                        address: '789 Marketing Blvd, Brand City, BC 11111',
+                        status: 'Present',
+                        leaveBalance: '22 days',
+                        lastEvaluation: 'Q4 2024',
+                        performance: '4.5/5',
+                        initials: 'EM',
+                        avatarColor: 'bg-purple-500'
+                    },
+                    {
+                        id: 'EMP005',
+                        firstName: 'David',
+                        lastName: 'Wilson',
+                        email: 'david.wilson@company.com',
+                        phone: '+1 (555) 567-8901',
+                        department: 'Sales',
+                        jobTitle: 'Sales Representative',
+                        startDate: '2023-06-01',
+                        salary: 65000,
+                        address: '321 Sales Street, Revenue City, RC 22222',
+                        status: 'Present',
+                        leaveBalance: '20 days',
+                        lastEvaluation: 'Q4 2024',
+                        performance: '4.0/5',
+                        initials: 'DW',
+                        avatarColor: 'bg-orange-500'
+                    },
+                    {
+                        id: 'EMP006',
+                        firstName: 'Lisa',
+                        lastName: 'Thompson',
+                        email: 'lisa.thompson@company.com',
+                        phone: '+1 (555) 678-9012',
+                        department: 'HR',
+                        jobTitle: 'HR Specialist',
+                        startDate: '2019-11-15',
+                        salary: 72000,
+                        address: '654 People Place, HR Heights, HH 33333',
+                        status: 'Present',
+                        leaveBalance: '16 days',
+                        lastEvaluation: 'Q3 2024',
+                        performance: '4.3/5',
+                        initials: 'LT',
+                        avatarColor: 'bg-pink-500'
+                    }
+                ];
+
+                // Add sample employees
+                sampleEmployees.forEach(emp => {
+                    this.addEmployee(emp);
+                });
+            }
+        }
+
+        // Initialize database
+        const hrDatabase = new HRDatabase();
+
+        // Update employees array to use database
+        employees = hrDatabase.getAllEmployees();
+
+        // Setup navigation menu
+        function setupNavigation(role) {
+            const navigationMenu = document.getElementById('navigationMenu');
+            
+            navigationMenu.innerHTML = `
+                <button onclick="showSection('admin-employee-monitoring')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3">
+                    <span class="text-lg">👥</span>
+                    <span class="font-medium">Employee Management</span>
+                </button>
+                <button onclick="showSection('admin-leave-management')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3">
+                    <span class="text-lg">🏖️</span>
+                    <span class="font-medium">Leave Management</span>
+                </button>
+                <button onclick="showSection('database-management')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3">
+                    <span class="text-lg">🗄️</span>
+                    <span class="font-medium">Database Management</span>
+                </button>
+            `;
+        }
+
+        // Show section function
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                
+                // Update navigation active state
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('bg-blue-100', 'text-blue-700');
+                });
+                
+                // Add active state to current nav item
+                event.target.classList.add('bg-blue-100', 'text-blue-700');
+                
+                // Update data when showing specific sections
+                if (sectionId === 'admin-employee-monitoring') {
+                    updateEmployeeTable();
+                    updateEmployeeStats();
+                } else if (sectionId === 'database-management') {
+                    updateDatabaseStats();
+                    updateDatabaseTables();
+                }
+            }
+        }
+
+        // Employee Management Functions
+        function updateEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            const employees = hrDatabase.getAllEmployees();
+            
+            tbody.innerHTML = employees.map((employee, index) => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 ${employee.avatarColor || 'bg-blue-500'} rounded-full flex items-center justify-center">
+                                <span class="text-white text-sm font-medium">${employee.initials || (employee.firstName.charAt(0) + employee.lastName.charAt(0))}</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">${employee.firstName} ${employee.lastName}</p>
+                                <p class="text-sm text-gray-500">${employee.email}</p>
+                                <p class="text-xs text-gray-400">${employee.id}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">${employee.department}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${employee.status === 'Present' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}">
+                            ${employee.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">${employee.leaveBalance || 'N/A'}</td>
+                    <td class="py-3 px-4">${employee.lastEvaluation || 'Not evaluated'}</td>
+                    <td class="py-3 px-4">${employee.performance || 'N/A'}</td>
+                    <td class="py-3 px-4">
+                        <div class="flex space-x-2">
+                            <button onclick="editEmployee(${index})" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">Edit</button>
+                            <button onclick="deleteEmployee(${index})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateEmployeeStats() {
+            const employees = hrDatabase.getAllEmployees();
+            document.getElementById('totalEmployeesCount').textContent = employees.length;
+        }
+
+        // Search and filter functions
+        function searchEmployees() {
+            const searchTerm = document.getElementById('employeeSearch').value.toLowerCase();
+            const departmentFilter = document.getElementById('departmentFilter').value;
+            const employees = hrDatabase.getAllEmployees();
+            
+            const filteredEmployees = employees.filter(employee => {
+                const matchesSearch = !searchTerm || 
+                    employee.firstName.toLowerCase().includes(searchTerm) ||
+                    employee.lastName.toLowerCase().includes(searchTerm) ||
+                    employee.email.toLowerCase().includes(searchTerm) ||
+                    employee.id.toLowerCase().includes(searchTerm);
+                
+                const matchesDepartment = !departmentFilter || employee.department === departmentFilter;
+                
+                return matchesSearch && matchesDepartment;
+            });
+            
+            updateFilteredEmployeeTable(filteredEmployees);
+        }
+
+        function filterEmployees() {
+            searchEmployees(); // Reuse search function for filtering
+        }
+
+        function updateFilteredEmployeeTable(filteredEmployees) {
+            const tbody = document.getElementById('employeeTableBody');
+            
+            tbody.innerHTML = filteredEmployees.map((employee, index) => {
+                const originalIndex = hrDatabase.getAllEmployees().findIndex(emp => emp.id === employee.id);
+                return `
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 ${employee.avatarColor || 'bg-blue-500'} rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-medium">${employee.initials || (employee.firstName.charAt(0) + employee.lastName.charAt(0))}</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">${employee.firstName} ${employee.lastName}</p>
+                                    <p class="text-sm text-gray-500">${employee.email}</p>
+                                    <p class="text-xs text-gray-400">${employee.id}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">${employee.department}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-full text-xs ${employee.status === 'Present' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}">
+                                ${employee.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">${employee.leaveBalance || 'N/A'}</td>
+                        <td class="py-3 px-4">${employee.lastEvaluation || 'Not evaluated'}</td>
+                        <td class="py-3 px-4">${employee.performance || 'N/A'}</td>
+                        <td class="py-3 px-4">
+                            <div class="flex space-x-2">
+                                <button onclick="editEmployee(${originalIndex})" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">Edit</button>
+                                <button onclick="deleteEmployee(${originalIndex})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Add Employee Modal Functions
+        function showAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').style.display = 'flex';
+            
+            // Generate new employee ID
+            generateNewEmployeeId();
+        }
+
+        function hideAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').style.display = 'none';
+            document.getElementById('addEmployeeForm').reset();
+        }
+
+        function generateNewEmployeeId() {
+            const newId = hrDatabase.generateEmployeeId();
+            document.getElementById('addEmployeeId').value = newId;
+        }
+
+        // Add Employee Form Submission
+        document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: document.getElementById('addEmployeeId').value,
+                firstName: document.getElementById('addFirstName').value,
+                lastName: document.getElementById('addLastName').value,
+                email: document.getElementById('addEmail').value,
+                phone: document.getElementById('addPhone').value,
+                department: document.getElementById('addDepartment').value,
+                jobTitle: document.getElementById('addJobTitle').value,
+                startDate: document.getElementById('addStartDate').value,
+                salary: document.getElementById('addSalary').value,
+                address: document.getElementById('addAddress').value,
+                status: 'Present',
+                leaveBalance: '25 days',
+                lastEvaluation: 'Not evaluated',
+                performance: 'New employee',
+                initials: document.getElementById('addFirstName').value.charAt(0) + document.getElementById('addLastName').value.charAt(0),
+                avatarColor: 'bg-blue-500'
+            };
+            
+            // Add employee to database
+            hrDatabase.addEmployee(formData);
+            
+            // Update UI
+            updateEmployeeTable();
+            updateEmployeeStats();
+            
+            // Hide modal and show success message
+            hideAddEmployeeModal();
+            alert('Employee added successfully!');
+        });
+
+        // Edit Employee Functions
+        function editEmployee(index) {
+            const employees = hrDatabase.getAllEmployees();
+            const employee = employees[index];
+            
+            if (!employee) return;
+            
+            // Populate edit form
+            document.getElementById('editEmployeeIndex').value = index;
+            document.getElementById('editFirstName').value = employee.firstName;
+            document.getElementById('editLastName').value = employee.lastName;
+            document.getElementById('editEmail').value = employee.email;
+            document.getElementById('editEmployeeId').value = employee.id;
+            document.getElementById('editPhone').value = employee.phone || '';
+            document.getElementById('editDepartment').value = employee.department;
+            document.getElementById('editJobTitle').value = employee.jobTitle;
+            document.getElementById('editStartDate').value = employee.startDate;
+            document.getElementById('editSalary').value = employee.salary || '';
+            document.getElementById('editAddress').value = employee.address || '';
+            
+            // Show modal
+            document.getElementById('editEmployeeModal').style.display = 'flex';
+        }
+
+        function hideEditEmployeeModal() {
+            document.getElementById('editEmployeeModal').style.display = 'none';
+            document.getElementById('editEmployeeForm').reset();
+        }
+
+        // Edit Employee Form Submission
+        document.getElementById('editEmployeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const index = parseInt(document.getElementById('editEmployeeIndex').value);
+            const employees = hrDatabase.getAllEmployees();
+            const employee = employees[index];
+            
+            if (!employee) return;
+            
+            const updateData = {
+                firstName: document.getElementById('editFirstName').value,
+                lastName: document.getElementById('editLastName').value,
+                email: document.getElementById('editEmail').value,
+                phone: document.getElementById('editPhone').value,
+                department: document.getElementById('editDepartment').value,
+                jobTitle: document.getElementById('editJobTitle').value,
+                startDate: document.getElementById('editStartDate').value,
+                salary: document.getElementById('editSalary').value,
+                address: document.getElementById('editAddress').value,
+                initials: document.getElementById('editFirstName').value.charAt(0) + document.getElementById('editLastName').value.charAt(0)
+            };
+            
+            // Update employee in database
+            hrDatabase.updateEmployee(employee.id, updateData);
+            
+            // Update UI
+            updateEmployeeTable();
+            
+            // Hide modal and show success message
+            hideEditEmployeeModal();
+            alert('Employee updated successfully!');
+        });
+
+        // Delete Employee Functions
+        function deleteEmployee(index) {
+            const employees = hrDatabase.getAllEmployees();
+            const employee = employees[index];
+            
+            if (!employee) return;
+            
+            employeeIdToDelete = employee.id;
+            document.getElementById('deleteEmployeeName').textContent = `Delete ${employee.firstName} ${employee.lastName}?`;
+            document.getElementById('deleteEmployeeModal').style.display = 'flex';
+        }
+
+        function hideDeleteEmployeeModal() {
+            document.getElementById('deleteEmployeeModal').style.display = 'none';
+            employeeIdToDelete = null;
+        }
+
+        function confirmDeleteEmployee() {
+            if (employeeIdToDelete) {
+                hrDatabase.deleteEmployee(employeeIdToDelete);
+                
+                // Update UI
+                updateEmployeeTable();
+                updateEmployeeStats();
+                
+                // Hide modal and show success message
+                hideDeleteEmployeeModal();
+                alert('Employee deleted successfully!');
+            }
+        }
+
+        // Database Management Functions
+        function updateDatabaseStats() {
+            const stats = hrDatabase.getStats();
+            
+            document.getElementById('totalRecords').textContent = stats.totalEmployees;
+            document.getElementById('totalAccounts').textContent = stats.totalAccounts;
+            document.getElementById('databaseSize').textContent = stats.databaseSize;
+            
+            // Update modal stats if visible
+            document.getElementById('dbEmployeeCount').textContent = stats.totalEmployees;
+            document.getElementById('dbUserCount').textContent = stats.totalAccounts;
+            document.getElementById('dbSize').textContent = stats.databaseSize;
+        }
+
+        function updateDatabaseTables() {
+            const employees = hrDatabase.getAllEmployees();
+            const accounts = hrDatabase.getAllUserAccounts();
+            
+            // Update employee records table
+            const employeeTableBody = document.getElementById('employeeRecordsTable');
+            employeeTableBody.innerHTML = employees.map(emp => `
+                <tr class="border-b border-gray-200">
+                    <td class="py-2 px-3">${emp.id}</td>
+                    <td class="py-2 px-3">${emp.firstName} ${emp.lastName}</td>
+                    <td class="py-2 px-3">${emp.email}</td>
+                    <td class="py-2 px-3">${emp.department}</td>
+                    <td class="py-2 px-3">${emp.jobTitle}</td>
+                    <td class="py-2 px-3">${emp.startDate}</td>
+                </tr>
+            `).join('');
+            
+            // Update user accounts table
+            const userTableBody = document.getElementById('userAccountsTable');
+            userTableBody.innerHTML = accounts.map(acc => `
+                <tr class="border-b border-gray-200">
+                    <td class="py-2 px-3">${acc.username}</td>
+                    <td class="py-2 px-3">${acc.firstName} ${acc.lastName}</td>
+                    <td class="py-2 px-3">${acc.email}</td>
+                    <td class="py-2 px-3">${acc.role}</td>
+                    <td class="py-2 px-3">${acc.employeeId || 'N/A'}</td>
+                    <td class="py-2 px-3">${new Date(acc.createdAt).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportDatabase() {
+            const data = hrDatabase.exportData();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hr_database_export_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Database exported successfully!');
+        }
+
+        function importDatabase() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        hrDatabase.importData(data);
+                        
+                        // Update UI
+                        updateEmployeeTable();
+                        updateEmployeeStats();
+                        updateDatabaseStats();
+                        updateDatabaseTables();
+                        
+                        alert('Database imported successfully!');
+                    } catch (error) {
+                        alert('Error importing database: Invalid file format');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function clearDatabase() {
+            if (confirm('Are you sure you want to clear all database records? This action cannot be undone.')) {
+                hrDatabase.clearAll();
+                
+                // Update UI
+                updateEmployeeTable();
+                updateEmployeeStats();
+                updateDatabaseStats();
+                updateDatabaseTables();
+                
+                alert('Database cleared successfully!');
+            }
+        }
+
+        function hideDatabaseModal() {
+            document.getElementById('databaseModal').style.display = 'none';
+        }
+
+        // Leave Management Functions
+        function approveLeave(employeeName, leaveType) {
+            alert(`Leave request approved for ${employeeName} (${leaveType})`);
+        }
+
+        function rejectLeave(employeeName, leaveType) {
+            if (confirm(`Are you sure you want to reject the leave request for ${employeeName} (${leaveType})?`)) {
+                alert(`Leave request rejected for ${employeeName} (${leaveType})`);
+            }
+        }
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize as admin user by default
+            currentUser = {
+                firstName: 'HR',
+                lastName: 'Administrator',
+                role: 'admin',
+                email: 'admin@company.com'
+            };
+            userRole = 'admin';
+            
+            // Setup navigation for admin
+            setupNavigation('admin');
+            
+            // Show employee management by default
+            showSection('admin-employee-monitoring');
+            
+            // Set today's date as default for start date in add employee form
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('addStartDate').value = today;
+            
+            // Update database statistics
+            updateDatabaseStats();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981534a2e72ba9a0',t:'MTc1ODI0NDI1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
